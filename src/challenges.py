@@ -1,17 +1,10 @@
-"""Weekly Coding #3 starter code: Metro City Help Center.
-
-Implement the required classes and functions below.
-Use standard library only.
-"""
-
-
+"""Weekly Coding #3 — Metro City Help Center."""
 
 from __future__ import annotations
 from collections import deque
 
 
 class ActionStack:
-  
 
     def __init__(self) -> None:
         self.items: list[str] = []
@@ -22,11 +15,13 @@ class ActionStack:
     def pop(self) -> str | None:
         if self.is_empty():
             return None
+
         return self.items.pop()
 
     def peek(self) -> str | None:
         if self.is_empty():
             return None
+
         return self.items[-1]
 
     def is_empty(self) -> bool:
@@ -34,7 +29,6 @@ class ActionStack:
 
 
 class RequestQueue:
-
 
     def __init__(self) -> None:
         self.items: deque[str] = deque()
@@ -45,11 +39,13 @@ class RequestQueue:
     def dequeue(self) -> str | None:
         if self.is_empty():
             return None
+
         return self.items.popleft()
 
     def peek(self) -> str | None:
         if self.is_empty():
             return None
+
         return self.items[0]
 
     def is_empty(self) -> bool:
@@ -57,43 +53,57 @@ class RequestQueue:
 
 
 def is_note_balanced(note: str) -> bool:
-    """Check if brackets are balanced."""
-    stack = []
-    pairs = {')': '(', ']': '[', '}': '{'}
+    stack: list[str] = []
 
-    for char in note:
-        if char in "([{":
-            stack.append(char)
-        elif char in ")]}":
-            if not stack or stack[-1] != pairs[char]:
+    bracket_pairs = {
+        ")": "(",
+        "]": "[",
+        "}": "{",
+    }
+
+    for character in note:
+
+        if character in "([{":
+            stack.append(character)
+
+        elif character in ")]}":
+
+            if not stack:
                 return False
+
+            if stack[-1] != bracket_pairs[character]:
+                return False
+
             stack.pop()
 
     return len(stack) == 0
 
 
 def process_request_line(citizens: list[str]) -> list[str]:
-    """Return citizens in the order they are served (FIFO)."""
     queue = RequestQueue()
-    served = []
+    served_order: list[str] = []
 
-    for c in citizens:
-        queue.enqueue(c)
+    for citizen in citizens:
+        queue.enqueue(citizen)
 
     while not queue.is_empty():
-        served.append(queue.dequeue())
+        next_citizen = queue.dequeue()
 
-    return served
+        if next_citizen is not None:
+            served_order.append(next_citizen)
+
+    return served_order
 
 
 def undo_recent_actions(actions: list[str], undo_count: int) -> list[str]:
-  
     stack = ActionStack()
 
     for action in actions:
         stack.push(action)
 
-    for _ in range(min(undo_count, len(actions))):
+    total_undo = min(undo_count, len(actions))
+
+    for _ in range(total_undo):
         stack.pop()
 
     return stack.items
